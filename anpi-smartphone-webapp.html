@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>安否確認アプリ（スマホ対応試作版）</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d9e2ef;
+      --primary: #2563eb;
+      --safe: #16a34a;
+      --help: #dc2626;
+      --unknown: #6b7280;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .hero {
+      padding: 22px 18px 18px;
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: white;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.55rem;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      opacity: 0.95;
+    }
+
+    .section {
+      background: var(--card);
+      margin: 14px 14px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .section h2 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      font-size: 0.95rem;
+    }
+
+    input, textarea, select, button {
+      font: inherit;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-safe { background: var(--safe); color: white; }
+    .btn-help { background: var(--help); color: white; }
+    .btn-unknown { background: var(--unknown); color: white; }
+    .btn-light { background: #eef4ff; color: #1d4ed8; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .summary-card {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .summary-card .num {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .member-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .member-card {
+      border: 1px solid var(--border);
+      background: #fcfdff;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .member-name {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .member-group {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: white;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-safe { background: var(--safe); }
+    .badge-help { background: var(--help); }
+    .badge-unknown { background: var(--unknown); }
+
+    .meta {
+      margin-top: 10px;
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 0.93rem;
+    }
+
+    .meta span {
+      color: var(--muted);
+      display: inline-block;
+      min-width: 68px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .small {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .danger { background: #fee2e2; color: #991b1b; }
+    .soft { background: #eff6ff; color: #1d4ed8; }
+
+    .footer-note {
+      margin: 16px 14px 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .card-actions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hero">
+      <h1>安否確認アプリ（スマホ対応試作版）</h1>
+      <p>スマホのブラウザで使える試作版です。家族・社員・教室スタッフの安否を登録し、状態を記録できます。</p>
+    </div>
+
+    <section class="section">
+      <h2>メンバー登録</h2>
+      <div class="sub">名前、所属、連絡先を追加します。</div>
+
+      <label for="name">名前</label>
+      <input id="name" placeholder="例：佐藤 花子" />
+
+      <label for="group">所属</label>
+      <input id="group" placeholder="例：久留米第一教室 / 総務部" />
+
+      <label for="contact">連絡先</label>
+      <input id="contact" placeholder="例：090-1234-5678" />
+
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" id="addBtn">メンバー追加</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>安否報告</h2>
+      <div class="sub">メンバーを選び、状態・現在地・メモを登録します。</div>
+
+      <label for="memberSelect">メンバー選択</label>
+      <select id="memberSelect"></select>
+
+      <label for="location">現在地</label>
+      <input id="location" placeholder="例：自宅 / 避難所 / 出張先" />
+
+      <label for="memo">メモ</label>
+      <textarea id="memo" placeholder="例：無事です。停電中ですが連絡可能です。"></textarea>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="btn btn-safe" data-status="無事">無事</button>
+        <button class="btn btn-help" data-status="要支援">要支援</button>
+        <button class="btn btn-unknown" data-status="未確認">未確認</button>
+        <button class="btn btn-light" id="clearBtn">入力クリア</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>状況一覧</h2>
+      <div class="sub">状態ごとの人数とメンバー一覧です。</div>
+
+      <div class="summary">
+        <div class="summary-card">登録<span class="num" id="countAll">0</span></div>
+        <div class="summary-card">無事<span class="num" id="countSafe">0</span></div>
+        <div class="summary-card">要支援<span class="num" id="countHelp">0</span></div>
+        <div class="summary-card">未確認<span class="num" id="countUnknown">0</span></div>
+      </div>
+
+      <div style="margin-top:12px;" class="grid-2">
+        <button class="btn btn-light" id="sampleBtn">サンプルデータ</button>
+        <button class="btn btn-light" id="exportBtn">CSV書き出し</button>
+      </div>
+
+      <div class="member-list" id="memberList"></div>
+    </section>
+
+    <div class="footer-note">
+      この試作版はブラウザ内保存です。実運用では、ログイン、共有データベース、通知、一斉配信、権限管理の追加がおすすめです。
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'anpi_smart_members_v1';
+    let members = loadMembers();
+
+    function loadMembers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMembers() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function nowText() {
+      return new Date().toLocaleString('ja-JP');
+    }
+
+    function badgeClass(status) {
+      if (status === '無事') return 'badge-safe';
+      if (status === '要支援') return 'badge-help';
+      return 'badge-unknown';
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function refreshSelect() {
+      const select = document.getElementById('memberSelect');
+      select.innerHTML = '';
+
+      if (members.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'メンバー未登録';
+        select.appendChild(option);
+        return;
+      }
+
+      members.forEach(member => {
+        const option = document.createElement('option');
+        option.value = member.id;
+        option.textContent = member.group ? `${member.name}（${member.group}）` : member.name;
+        select.appendChild(option);
+      });
+    }
+
+    function refreshSummary() {
+      document.getElementById('countAll').textContent = members.length;
+      document.getElementById('countSafe').textContent = members.filter(m => m.status === '無事').length;
+      document.getElementById('countHelp').textContent = members.filter(m => m.status === '要支援').length;
+      document.getElementById('countUnknown').textContent = members.filter(m => m.status === '未確認').length;
+    }
+
+    function refreshList() {
+      const box = document.getElementById('memberList');
+      box.innerHTML = '';
+
+      if (members.length === 0) {
+        box.innerHTML = '<div class="member-card">まだメンバーが登録されていません。</div>';
+        return;
+      }
+
+      members.forEach(member => {
+        const card = document.createElement('div');
+        card.className = 'member-card';
+        card.innerHTML = `
+          <div class="member-top">
+            <div>
+              <div class="member-name">${escapeHtml(member.name)}</div>
+              <div class="member-group">${escapeHtml(member.group || '所属なし')}</div>
+            </div>
+            <span class="badge ${badgeClass(member.status)}">${escapeHtml(member.status)}</span>
+          </div>
+          <div class="meta">
+            <div><span>連絡先</span>${escapeHtml(member.contact || '未登録')}</div>
+            <div><span>現在地</span>${escapeHtml(member.location || '未登録')}</div>
+            <div><span>メモ</span>${escapeHtml(member.memo || 'なし')}</div>
+            <div><span>更新日時</span>${escapeHtml(member.updatedAt || '未更新')}</div>
+          </div>
+          <div class="card-actions">
+            <button class="small soft" onclick="fillMember('${member.id}')">この人を選択</button>
+            <button class="small danger" onclick="deleteMember('${member.id}')">削除</button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function render() {
+      refreshSelect();
+      refreshSummary();
+      refreshList();
+    }
+
+    function addMember() {
+      const name = document.getElementById('name').value.trim();
+      const group = document.getElementById('group').value.trim();
+      const contact = document.getElementById('contact').value.trim();
+
+      if (!name) {
+        alert('名前を入力してください。');
+        return;
+      }
+
+      members.push({
+        id: uid(),
+        name,
+        group,
+        contact,
+        status: '未確認',
+        location: '',
+        memo: '',
+        updatedAt: ''
+      });
+
+      saveMembers();
+      render();
+
+      document.getElementById('name').value = '';
+      document.getElementById('group').value = '';
+      document.getElementById('contact').value = '';
+      alert('メンバーを追加しました。');
+    }
+
+    function updateStatus(status) {
+      const memberId = document.getElementById('memberSelect').value;
+      if (!memberId) {
+        alert('メンバーを選択してください。');
+        return;
+      }
+
+      const location = document.getElementById('location').value.trim();
+      const memo = document.getElementById('memo').value.trim();
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+
+      member.status = status;
+      member.location = location;
+      member.memo = memo;
+      member.updatedAt = nowText();
+
+      saveMembers();
+      render();
+      alert('状態を更新しました。');
+    }
+
+    function fillMember(memberId) {
+      const select = document.getElementById('memberSelect');
+      select.value = memberId;
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      document.getElementById('location').value = member.location || '';
+      document.getElementById('memo').value = member.memo || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearInputs() {
+      document.getElementById('location').value = '';
+      document.getElementById('memo').value = '';
+    }
+
+    function deleteMember(memberId) {
+      if (!confirm('このメンバーを削除しますか？')) return;
+      members = members.filter(m => m.id !== memberId);
+      saveMembers();
+      render();
+    }
+
+    function addSample() {
+      if (members.length > 0 && !confirm('現在のデータにサンプルを追加します。よろしいですか？')) return;
+      const t = nowText();
+      members = members.concat([
+        { id: uid(), name: '田中 一郎', group: '本部', contact: '090-1111-1111', status: '無事', location: '自宅', memo: '家族も無事です。', updatedAt: t },
+        { id: uid(), name: '佐藤 花子', group: '久留米第一教室', contact: '090-2222-2222', status: '要支援', location: '避難所', memo: '水が不足しています。', updatedAt: t },
+        { id: uid(), name: '鈴木 次郎', group: '営業部', contact: '090-3333-3333', status: '未確認', location: '', memo: '', updatedAt: '' }
+      ]);
+      saveMembers();
+      render();
+    }
+
+    function exportCsv() {
+      if (members.length === 0) {
+        alert('書き出すデータがありません。');
+        return;
+      }
+
+      const rows = [
+        ['名前', '所属', '連絡先', '状態', '現在地', 'メモ', '更新日時']
+      ];
+
+      members.forEach(m => {
+        rows.push([m.name, m.group, m.contact, m.status, m.location, m.memo, m.updatedAt]);
+      });
+
+      const csv = rows
+        .map(row => row.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'anpi_smart_data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('addBtn').addEventListener('click', addMember);
+    document.getElementById('clearBtn').addEventListener('click', clearInputs);
+    document.getElementById('sampleBtn').addEventListener('click', addSample);
+    document.getElementById('exportBtn').addEventListener('click', exportCsv);
+    document.querySelectorAll('[data-status]').forEach(btn => {
+      btn.addEventListener('click', () => updateStatus(btn.dataset.status));
+    });
+
+    render();
+  </script>
+</body>
+</html>
